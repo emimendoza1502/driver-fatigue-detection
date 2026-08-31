@@ -1,0 +1,39 @@
+# Driver Fatigue Detection — project configuration
+# Paths are absolute so the pipeline can be run from any working directory.
+
+paths:
+  # The raw dataset stays in the previous project folder; nothing is duplicated.
+  raw_data:  "D:/Dissertation_FatigueDetection/data/raw/train"
+  processed: "D:/driver-fatigue-detection/outputs/processed"
+  splits:    "D:/driver-fatigue-detection/outputs/splits"
+  models:    "D:/driver-fatigue-detection/outputs/models"
+  results:   "D:/driver-fatigue-detection/outputs/results"
+  figures:   "D:/driver-fatigue-detection/outputs/figures"
+
+dataset:
+  eye_classes:   ["Closed", "Open"]
+  mouth_classes: ["no_yawn", "yawn"]
+  image_size:    [224, 224]
+
+preprocessing:
+  margin_ratio:            0.35
+  min_detection_confidence: 0.4
+  # Sanity guard: reject a landmark box covering less than this fraction of the
+  # source image. Spurious detections on already-cropped images produce tiny
+  # boxes containing no eye. Justify this value in the dissertation.
+  min_bbox_area_ratio:     0.05
+
+split:
+  train_ratio: 0.70
+  val_ratio:   0.15
+  test_ratio:  0.15
+  # Group-aware splitting: consecutive video frames must not be separated
+  # across train and test. Frames are grouped by contiguous filename blocks.
+  group_aware: true
+  group_gap:   5
+
+training:
+  batch_size:    32
+  epochs:        15
+  learning_rate: 0.0001
+  seeds:         [42, 7, 123]
