@@ -63,5 +63,5 @@ Then edit the paths in `config.yaml` to match your machine and run:
 
 ## Licence
 
-Code released under the MIT Licence (see `LICENSE`). The dataset is the
+Code released under the MIT Licence (see `LICENSE.md`). The dataset is the
 property of its original authors and is not redistributed here.
