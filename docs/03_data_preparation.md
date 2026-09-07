@@ -43,10 +43,11 @@ those groups are small.
 (`outputs/splits/leakage_check.csv`). The script aborts if that number is
 ever not zero.
 
-**Effective sample size.** The mouth test set has 209 frames but only 55
-groups. That, not 209, is the number of independent observations behind
-any mouth-task test score. The evaluation phase must report scores per
-group as well as per frame.
+**Effective sample size.** The mouth test set has 209 frames but only 44
+distinct groups (the per-class group counts in the table add to more
+because a group can span both classes). That, not 209, is the number of
+independent observations behind any mouth-task test score. The evaluation
+phase must report uncertainty at group level, not frame level.
 
 ## 3.3 Cropping
 

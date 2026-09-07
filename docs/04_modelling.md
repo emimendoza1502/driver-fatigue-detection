@@ -94,8 +94,8 @@ They are validation numbers on a split the models saw at every epoch
 through checkpoint selection, and they are close to the ceiling. Three
 cautions carry forward to the evaluation phase:
 
-1. **The mouth validation set has 57 groups**, not 209 independent
-   frames. A perfect score on 57 clip fragments is plausible for an easy
+1. **The mouth validation set has 44 distinct groups**, not 209
+   independent frames. A perfect score on 44 clip fragments is plausible for an easy
    visual distinction (open mouth vs closed mouth on a tight crop) and
    says little about generalisation to new drivers.
 2. **Groups approximate clips, not drivers** (section 2.6). Other clips

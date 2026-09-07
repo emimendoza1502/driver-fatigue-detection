@@ -83,6 +83,12 @@ task and seed in `outputs/models`, histories and `training_summary.csv` in
 Use `--tasks`, `--seeds`, `--epochs` and `--fine-tune-epochs` for partial
 or smoke runs.
 
+Evaluate on the held-out test split, once (`test_metrics.csv`,
+`test_predictions.csv` and `misclassified.csv` in `outputs/results`;
+findings in `docs/05_evaluation.md`):
+
+    python scripts/run_evaluation.py
+
 ## Data
 
 > TODO: exact provenance. Kaggle URL, licence terms, and the two source
