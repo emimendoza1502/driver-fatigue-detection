@@ -26,6 +26,11 @@ below that do not exist yet are planned, not missing.
 | 4. Modelling | `docs/04_modelling.md` | `src/fatigue/models/` |
 | 5. Evaluation | `docs/05_evaluation.md` | `src/fatigue/evaluation/` |
 | 6. Deployment | `docs/06_deployment.md` | `src/fatigue/inference/` |
+| Second iteration | `docs/07_second_iteration.md` | `src/fatigue/evaluation/ablation.py`, `gradcam.py` |
+
+The second iteration revisits phases 2 to 5 with what the first one
+revealed: it measures how much the split protocol and the input crop
+matter on the mouth task, and shows where the models look (Grad-CAM).
 
 ## Repository layout
 
@@ -88,6 +93,12 @@ Evaluate on the held-out test split, once (`test_metrics.csv`,
 findings in `docs/05_evaluation.md`):
 
     python scripts/run_evaluation.py
+
+Second-iteration ablations and Grad-CAM (`iteration2_results.csv`,
+`split_ablation.png`, `gradcam.png`; findings in
+`docs/07_second_iteration.md`):
+
+    python scripts/run_iteration2.py
 
 ## Data
 

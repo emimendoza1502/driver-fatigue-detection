@@ -82,6 +82,11 @@ Three observations:
 3. **The eye task has no such caveat** (independent stills, singleton
    groups) and lands at 0.990, which is the more conservative headline.
 
+The second iteration (`docs/07_second_iteration.md`) tests this reading
+directly: re-splitting with stricter groups lowers the mouth accuracy
+from 1.000 to 0.938, and a full-frame model under the same split scores
+0.737. The mouth headline should be quoted as that range.
+
 ## 5.5 Headline for the dissertation
 
 | Task  | Test accuracy (ensemble) | 95% CI | Test AUC | Independent units |

@@ -17,7 +17,7 @@ def test_load_config_has_expected_sections():
     config = cfg.load_config()
     assert set(config) >= {"paths", "dataset", "preprocessing", "split", "training"}
     assert set(config["paths"]) == {
-        "raw_data", "processed", "splits", "models", "results", "figures",
+        "raw_data", "processed", "splits", "models", "results", "figures", "processed_fullframe",
     }
 
 

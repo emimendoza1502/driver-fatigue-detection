@@ -99,3 +99,63 @@ def plot_misclassified(wrong: pd.DataFrame, processed_root: Path, out: Path, max
     fig.savefig(out, dpi=150, bbox_inches="tight")
     plt.close(fig)
     return out
+
+
+def plot_split_ablation(results: pd.DataFrame, out: Path) -> Path:
+    """Test accuracy with group-bootstrap CIs per variant, plus how close
+    each variant's test images sit to its training images."""
+    labels, colours = [], []
+    for row in results.itertuples(index=False):
+        labels.append(f"{row.variant} / {row.input.replace('_', ' ')}")
+        colours.append(TASK_COLOURS["mouth"] if row.input == "mouth_crop" else "#1baf7a")
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 0.6 * len(results) + 1.8),
+                                   gridspec_kw={"width_ratios": [3, 2]}, sharey=True)
+    y = np.arange(len(results))
+    err = np.vstack([results["accuracy"] - results["accuracy_ci_low"],
+                     results["accuracy_ci_high"] - results["accuracy"]])
+    ax1.barh(y, results["accuracy"], color=colours, height=0.55, xerr=err,
+             error_kw={"ecolor": "#0b0b0b", "elinewidth": 1, "capsize": 3})
+    for yi, row in zip(y, results.itertuples(index=False)):
+        ax1.text(0.51, yi, f"{row.accuracy:.3f}", ha="left", va="center", fontsize=9, color="white")
+    ax1.set_yticks(y, labels)
+    ax1.invert_yaxis()
+    ax1.set_xlim(0.5, 1.0)
+    ax1.set_xlabel("Test accuracy (95% CI over groups)")
+    ax1.set_title("Mouth task: split and input ablations", loc="left", fontsize=11)
+    ax1.xaxis.grid(True, **GRID)
+    ax1.set_axisbelow(True)
+    _style(ax1)
+
+    ax2.barh(y, results["share_within_10"], color="#b5b4ae", height=0.55)
+    for yi, value in zip(y, results["share_within_10"]):
+        ax2.text(value + 0.01, yi, f"{value:.0%}", va="center", fontsize=9, color=TEXT)
+    ax2.set_xlim(0, 1.05)
+    ax2.xaxis.set_major_formatter(lambda x, _: f"{x:.0%}")
+    ax2.set_xlabel("Test images with a training image\nwithin dHash distance 10")
+    ax2.xaxis.grid(True, **GRID)
+    ax2.set_axisbelow(True)
+    _style(ax2)
+    fig.tight_layout()
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return out
+
+
+def plot_gradcam_grid(panels: list, out: Path) -> Path:
+    """``panels`` is a list of ``(row_label, [(rgb_image, title), ...])``."""
+    columns = max(len(items) for _, items in panels)
+    fig, axes = plt.subplots(len(panels), columns, figsize=(1.9 * columns + 1.2, 2.0 * len(panels)), squeeze=False)
+    for row_axes, (label, items) in zip(axes, panels):
+        for ax in row_axes:
+            ax.axis("off")
+        for ax, (image, title) in zip(row_axes, items):
+            ax.imshow(image)
+            ax.set_title(title, fontsize=7, color=TEXT, pad=2)
+        row_axes[0].text(-0.1, 0.5, label, transform=row_axes[0].transAxes, ha="right", va="center",
+                         fontsize=9, color="#0b0b0b")
+    fig.suptitle("Grad-CAM: where each model looks (red = evidence for the predicted class)",
+                 x=0.01, ha="left", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(out, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    return out

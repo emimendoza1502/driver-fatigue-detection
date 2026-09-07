@@ -24,14 +24,16 @@ def set_seed(seed: int) -> None:
     keras.utils.set_random_seed(seed)
 
 
-def run_name(task: str, seed: int) -> str:
-    return f"{task}_seed{seed}"
+def run_name(task: str, seed: int, label: str | None = None) -> str:
+    """``<task>_seed<seed>``, with ``_<label>`` appended for experiments
+    that must not overwrite the main models."""
+    return f"{task}_seed{seed}" + (f"_{label}" if label else "")
 
 
 def train_task(task: str, seed: int, config: dict, manifest: pd.DataFrame,
                processed_root: Path, models_dir: Path, results_dir: Path,
                epochs: int | None = None, fine_tune_epochs: int | None = None,
-               verbose: int = 2) -> dict:
+               verbose: int = 2, label: str | None = None) -> dict:
     import keras
 
     cfg = config["training"]
@@ -39,7 +41,7 @@ def train_task(task: str, seed: int, config: dict, manifest: pd.DataFrame,
     fine_tune_epochs = cfg.get("fine_tune_epochs", 0) if fine_tune_epochs is None else fine_tune_epochs
     image_size = tuple(config["dataset"]["image_size"])
     positive = config["dataset"]["positive_class"][task]
-    name = run_name(task, seed)
+    name = run_name(task, seed, label)
     model_path = Path(models_dir) / f"{name}.keras"
     history_path = Path(results_dir) / f"history_{name}.csv"
 
@@ -82,6 +84,7 @@ def train_task(task: str, seed: int, config: dict, manifest: pd.DataFrame,
     return {
         "task": task,
         "seed": seed,
+        "label": label or "",
         "backbone": cfg["backbone"],
         "epochs_run": len(history),
         "best_epoch": best_epoch,

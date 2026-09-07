@@ -9,6 +9,8 @@ paths:
   models:    "D:/driver-fatigue-detection/outputs/models"
   results:   "D:/driver-fatigue-detection/outputs/results"
   figures:   "D:/driver-fatigue-detection/outputs/figures"
+  # Second iteration: resized full frames for the input ablation.
+  processed_fullframe: "D:/driver-fatigue-detection/outputs/processed_fullframe"
 
 dataset:
   eye_classes:   ["Closed", "Open"]
@@ -92,3 +94,16 @@ training:
   # Every run uses the same split (split.seed); these seeds only change
   # initialisation, augmentation and batch order.
   seeds:                   [42, 7, 123]
+
+# Second CRISP-DM iteration (docs/07_second_iteration.md): ablations that
+# measure how much the split and the input matter on the mouth task. One
+# seed and a shorter schedule; the point is the comparison, not the score.
+iteration2:
+  task:                mouth
+  seed:                42
+  epochs:              10
+  fine_tune_epochs:    3
+  # Split variants: null = frame-level random split; numbers = dHash
+  # thresholds for similarity groups (6 is the first-iteration split).
+  split_thresholds:    [null, 6, 8, 10]
+  gradcam_examples:    4
