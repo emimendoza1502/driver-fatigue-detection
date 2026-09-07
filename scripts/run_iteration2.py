@@ -12,6 +12,7 @@ histories carry a label so nothing from the first iteration is overwritten.
 Needs TensorFlow.
 """
 
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -82,7 +83,11 @@ def main() -> None:
                               paths["results"], epochs=it2["epochs"], fine_tune_epochs=it2["fine_tune_epochs"],
                               verbose=0, label="fullframe")
     test_full = data.task_frame(full, task, "test", positive)
-    baseline = next(r for r in rows if r["variant"] == ablation.variant_name(split_cfg["similarity_max_distance"]))
+    main_variant = ablation.variant_name(split_cfg["similarity_max_distance"])
+    baseline = next((r for r in rows if r["variant"] == main_variant), None)
+    if baseline is None:
+        raise ValueError(f"iteration2.split_thresholds must include the main split threshold "
+                         f"({split_cfg['similarity_max_distance']}) so the full-frame run has a baseline")
     row = {"experiment": "input", "variant": baseline["variant"], "input": "full_frame",
            "n_train": result["train_images"], "val_accuracy": result["val_accuracy"], "val_loss": result["val_loss"]}
     row.update(evaluate_variant(Path(result["model_path"]), test_full, paths["processed_fullframe"], image_size,
@@ -140,14 +145,23 @@ def gradcam_figure(config: dict, paths: dict, manifest: pd.DataFrame, full_frame
     plots.plot_gradcam_grid(panels, paths["figures"] / "gradcam.png")
 
 
-if __name__ == "__main__":
-    import sys
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--gradcam-only", action="store_true",
+                        help="redraw gradcam.png from the saved models without retraining anything")
+    return parser.parse_args()
 
-    if "--gradcam-only" in sys.argv:
+
+if __name__ == "__main__":
+    args = parse_args()
+    if args.gradcam_only:
         cfg = load_config()
         ps = {k: Path(v) for k, v in cfg["paths"].items()}
         man = pd.read_csv(ps["processed"] / data.MANIFEST_NAME)
-        full_model = ps["models"] / f"{train.run_name(cfg['iteration2']['task'], cfg['iteration2']['seed'], 'fullframe')}.keras"
+        it2 = cfg["iteration2"]
+        full_model = ps["models"] / f"{train.run_name(it2['task'], it2['seed'], 'fullframe')}.keras"
+        if not full_model.exists():
+            raise FileNotFoundError(f"{full_model} not found; run the full script first")
         gradcam_figure(cfg, ps, man, full_model)
     else:
         main()

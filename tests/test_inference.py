@@ -134,3 +134,34 @@ def test_square_box():
     assert pipeline.square_box((60, 35, 80, 40), 200, 100) == (60, 28, 80, 48)
     assert pipeline.square_box((0, 0, 10, 4), 200, 100) == (0, 0, 10, 10)          # clipped at the top
     assert pipeline.square_box((190, 90, 200, 100), 200, 100) == (190, 90, 200, 100)
+
+
+def test_strided_buffer_stays_bounded_and_evenly_spaced():
+    buf = sources.StridedBuffer(capacity=4)
+    for i in range(100):
+        buf.push(i)
+    assert len(buf.items) <= 4
+    assert buf.items == sorted(buf.items)
+    assert buf.stride >= 16                       # doubled at least four times
+    sample = buf.sample(3)
+    assert len(sample) == min(3, len(buf.items)) and sample == sorted(sample)
+    assert sources.StridedBuffer(2).sample(5) == []
+    with pytest.raises(ValueError):
+        sources.StridedBuffer(1)
+
+
+def test_video_file_yields_rgb_frames(tmp_path):
+    cv2 = pytest.importorskip("cv2")
+    path = tmp_path / "clip.avi"
+    writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"MJPG"), 10, (32, 24))
+    for i in range(6):
+        frame = np.zeros((24, 32, 3), dtype=np.uint8)
+        frame[..., 0] = 200                       # blue in BGR -> must come back as blue in RGB
+        writer.write(frame)
+    writer.release()
+
+    frames = list(sources.video_file(path, every_nth=2))
+    assert [k for k, _ in frames] == ["0", "2", "4"]
+    image = frames[0][1]
+    assert image.shape == (24, 32, 3) and image[..., 2].mean() > image[..., 0].mean()
+    assert [k for k, _ in sources.open_source(str(path))][:2] == ["0", "1"]

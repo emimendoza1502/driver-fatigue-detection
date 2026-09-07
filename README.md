@@ -46,6 +46,7 @@ matter on the mouth task, and shows where the models look (Grad-CAM).
     pyproject.toml       Package metadata; makes `fatigue` importable
     environment*.yml     Conda environments (see Getting started)
     docs/                One note per CRISP-DM phase
+    docs/figures/        The figures the notes cite, copied from outputs/figures
     notebooks/           Exploratory analysis
     src/fatigue/         The package
     tests/               Unit tests
@@ -168,8 +169,8 @@ together (`docs/07_second_iteration.md`):
 | distance 10 | 0.938 | 0% |
 | full frame instead of mouth crop, distance 6 | 0.737 | 31% |
 
-Figures for every table are in `outputs/figures/` after running the
-scripts.
+Figures for every table are written to `outputs/figures/` by the scripts;
+the versions cited in `docs/` are committed under `docs/figures/`.
 
 ## Known limitations
 

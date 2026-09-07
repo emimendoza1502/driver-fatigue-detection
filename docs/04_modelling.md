@@ -112,7 +112,9 @@ metrics.
 ## 4.5 Reproducibility
 
 `keras.utils.set_random_seed` is called per run; the data pipeline
-shuffles with the same seed. Repeating the full run reproduced every
-history to four decimals on the same machine. Bit-exact determinism
-across machines is not claimed: TensorFlow's CPU kernels with oneDNN can
-reorder floating-point reductions.
+shuffles with the same seed. The full set of six runs was executed twice
+on the same machine (once selecting epochs by AUC, once by loss) and the
+best-epoch validation metrics of the eye runs agreed to four decimals
+between the two passes; the full per-epoch histories were not compared.
+Bit-exact determinism across machines is not claimed: TensorFlow's CPU
+kernels with oneDNN can reorder floating-point reductions.

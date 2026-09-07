@@ -7,9 +7,10 @@ saved ``.keras`` file takes raw ``[0, 255]`` RGB and is self-contained.
 """
 
 BACKBONES = {
-    # name: (constructor path, rescale (scale, offset) to the backbone's input range)
+    # name: (Keras constructor, rescale (scale, offset) to the backbone's input range).
+    # Only backbones whose preprocessing is a plain rescale are listed: a
+    # Lambda preprocessing layer would not survive a .keras round trip.
     "mobilenet_v2": ("MobileNetV2", (1 / 127.5, -1.0)),
-    "resnet50": ("ResNet50", None),   # uses its own preprocess (caffe-style); see below
 }
 
 METRIC_NAMES = ("loss", "accuracy", "auc", "precision", "recall")
@@ -33,11 +34,7 @@ def build_model(image_size: tuple[int, int], backbone: str, dropout: float,
         x = keras.layers.RandomZoom(0.1, name="aug_zoom")(x)
         x = keras.layers.RandomContrast(0.1, name="aug_contrast")(x)
 
-    if rescale is not None:
-        x = keras.layers.Rescaling(rescale[0], offset=rescale[1], name="rescale")(x)
-    else:
-        # ResNet50 expects BGR, mean-subtracted; Keras ships this as a function.
-        x = keras.layers.Lambda(keras.applications.resnet50.preprocess_input, name="preprocess")(x)
+    x = keras.layers.Rescaling(rescale[0], offset=rescale[1], name="rescale")(x)
 
     base = getattr(keras.applications, ctor_name)(
         include_top=False, weights=weights, input_shape=(height, width, 3))

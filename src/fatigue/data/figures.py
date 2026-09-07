@@ -1,4 +1,5 @@
-"""Figures for the data understanding phase.
+"""Figures for the data understanding and data preparation phases, plus
+the shared styling used by the later phases' plot modules.
 
 Matplotlib only, saved to ``outputs/figures``. One hue per task, fixed
 order; thin marks; recessive grid; no colour-only encodings.

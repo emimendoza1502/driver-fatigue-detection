@@ -152,15 +152,18 @@ that the eye images need no grouping.
   across both classes of a task. Filename numbering is not used by the
   split; `group_gap` only feeds the numbering report in the profiling
   script.
-- The eye task is split at image level; the mouth task at component level.
+- Both tasks are split by component. For the eye task the components are
+  singletons at this threshold, so the split is effectively at image
+  level; the mouth task is split by clip fragment.
 - The preparation phase must (a) crop mouth frames to the mouth region so
   the model cannot rely on scene identity, (b) handle landmark detection
   failure on already-cropped eye images without discarding the image, and
   (c) export and exclude the 27 cross-label identical frames from
   evaluation.
-- Reported test scores for the mouth task must be read against an effective
-  sample size of roughly 180 independent groups, not 1448 frames. Results
-  are averaged over the three seeds in `training.seeds` for that reason.
+- Reported test scores for the mouth task must be read against the number
+  of independent groups, not frames: about 180 components across the whole
+  task, of which the test split ends up with 44 (section 3.2). Results are
+  averaged over the three seeds in `training.seeds` for that reason.
 
 ## 2.6 Limitations of this analysis
 

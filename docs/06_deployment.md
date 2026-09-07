@@ -47,12 +47,14 @@ protobuf 4, so `environment-preprocessing.yml` pins it and serves both
 preprocessing and inference; training keeps the newer TensorFlow of
 `environment.yml`. The models saved by Keras 3.15 load unchanged.
 
-**Speed.** 127 ms per 640 x 480 frame on the CPU of the development
-laptop, of which the landmarker is 13 ms, the two eye crops through three
-models 70 ms and the mouth crop 43 ms. That is about 8 frames per second
-with no batching and no GPU, enough for a monitor that decides over
-windows of seconds; a single seed instead of the ensemble would roughly
-triple it.
+**Speed.** 127 ms per 640 x 480 frame for the detector alone on the CPU
+of the development laptop, of which the landmarker is 13 ms, the two eye
+crops through three models 70 ms and the mouth crop 43 ms; the end-to-end
+script, which also decodes the image and updates the monitor, averaged
+145 ms per frame on the replays of section 6.2. That is about 7 frames
+per second with no batching and no GPU, enough for a monitor that decides
+over windows of seconds; a single seed instead of the ensemble would
+roughly triple it.
 
 ## 6.2 Functional check on the raw sequences
 

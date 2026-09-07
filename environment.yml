@@ -1,6 +1,11 @@
-# Reproducible environment for the project. An existing environment with
-# the same packages (e.g. one used for earlier experiments) works just as
-# well: activate it and run `pip install -e ".[dev]"`.
+# Training and evaluation environment (scripts/run_training.py,
+# run_evaluation.py, run_iteration2.py). It does not include MediaPipe:
+# recent TensorFlow releases pin protobuf >= 5 and MediaPipe pins < 5, so
+# the landmark-based steps (preprocessing, inference) run in the
+# environment from environment-preprocessing.yml instead.
+#
+# An existing environment with the same packages works as well: activate
+# it and run `pip install -e ".[dev]"`.
 name: fatigue
 channels:
   - conda-forge
@@ -11,11 +16,10 @@ dependencies:
   - pandas
   - matplotlib
   - scikit-learn
+  - pillow
   - jupyterlab
   - pyyaml
   - pytest
   - pip:
-      - tensorflow
-      - opencv-python
-      - mediapipe
+      - tensorflow>=2.19
       - tqdm

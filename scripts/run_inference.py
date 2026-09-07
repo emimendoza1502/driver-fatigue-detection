@@ -15,7 +15,6 @@ import itertools
 import time
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 from fatigue.config import ensure_output_dirs, load_config
@@ -63,7 +62,10 @@ def main() -> None:
     if args.limit:
         frames = itertools.islice(frames, args.limit)
 
-    rows, kept = [], []
+    rows = []
+    # Example frames for the annotated figure: a bounded, evenly spaced
+    # sample, so a long video does not have to fit in memory.
+    kept = sources.StridedBuffer(capacity=max(2, 4 * args.examples))
     started = time.time()
     for i, (key, image) in enumerate(frames):
         result = detector.predict_frame(image)
@@ -72,7 +74,7 @@ def main() -> None:
                      "left_eye_prob": result.left_eye_prob, "right_eye_prob": result.right_eye_prob,
                      "mouth_prob": result.mouth_prob, "perclos": state.perclos, "yawning": state.yawning,
                      "state": state.state})
-        kept.append((image, result.boxes, state))
+        kept.push((i, image, result.boxes, state))
         if (i + 1) % 100 == 0:
             print(f"  {i + 1} frames, {(time.time() - started) / (i + 1) * 1000:.0f} ms/frame")
     elapsed = time.time() - started
@@ -90,10 +92,8 @@ def main() -> None:
 
     plots.plot_timeline(timeline, config["deployment"], paths["figures"] / f"inference_{name}.png",
                         f"Inference on {name}")
-    picks = np.linspace(0, len(kept) - 1, min(args.examples, len(kept))).astype(int)
     examples = []
-    for idx in picks:
-        image, boxes, state = kept[idx]
+    for idx, image, boxes, state in kept.sample(args.examples):
         caption = (f"frame {idx}: {state.state}, PERCLOS {state.perclos:.2f}\n"
                    f"P(closed) {state.eye_prob:.2f}, P(yawn) {state.mouth_prob:.2f}")
         examples.append((image, boxes, caption))
