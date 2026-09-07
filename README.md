@@ -122,10 +122,14 @@ per-frame CSV in `outputs/results`, timeline and annotated frames in
 
 ## Data
 
-A public drowsiness image set downloaded from Kaggle as
-`yawdd-cwe-glasses.zip`, with four class folders: `Closed` (660 images),
-`Open` (663), `no_yawn` (725) and `yawn` (723). It derives from two
-research datasets:
+The Kaggle dataset "YAWDD,CEW,GLASSES" by user mohvmed11
+(https://www.kaggle.com/datasets/mohvmed11/yawdd-cwe-glasses, last
+updated 12 December 2023, downloaded as `yawdd-cwe-glasses.zip`), with
+four class folders: `Closed` (660 images), `Open` (663), `no_yawn` (725)
+and `yawn` (723). Its page lists the licence as **Unknown**, so the images
+are used here under the terms of their original sources and are not
+redistributed. The uploader describes it as a combination of three
+existing sets:
 
 - **YawDD** (Yawning Detection Dataset): videos of drivers recorded with a
   dashboard camera, from which the `yawn` / `no_yawn` frames (640 x 480)
@@ -137,10 +141,11 @@ research datasets:
   X. and Chen, S. (2014). *Eyes closeness detection from still images
   with multi-scale histograms of principal oriented gradients.* Pattern
   Recognition, 47(9), 2825-2838.
-
-> Confirm before submission: the exact Kaggle page URL and its stated
-> licence. Neither is recorded in the download, and they are not
-> reconstructed here to avoid citing the wrong one.
+- **"Glasses and not glasses"**, a face dataset of people with and without
+  spectacles, which the uploader names as the third source. This accounts
+  for the minority of full or partial faces, often wearing glasses, found
+  among the `Closed` / `Open` images (`docs/03_data_preparation.md`, 3.3).
+  The uploader gives no citation for it.
 
 **Limitation carried through every phase.** The redistributed files keep
 no subject or clip identifiers. Frames of the same driver can only be

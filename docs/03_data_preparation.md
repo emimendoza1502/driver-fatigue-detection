@@ -77,6 +77,9 @@ already crops. Section 2.2 said "of a single eye"; inspecting the 52
 images the landmarker did crop shows that is not quite right: a small
 minority are full or partial faces, and for those the landmarker
 correctly finds the face and the eye strip is 5% or more of the image.
+The Kaggle page explains where they come from: besides CEW, the uploader
+merged in a "glasses and not glasses" face dataset, which is why these
+faces often wear spectacles (README, Data).
 On genuine single-eye crops the landmarker either finds nothing (93%) or
 hallucinates a face whose "eyes" are a sliver inside the real eye; the 5%
 guard rejects those (44 images). So the guard separates the two cases

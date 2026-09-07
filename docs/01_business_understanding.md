@@ -54,9 +54,11 @@ that the eye classifier does not transfer to in-car footage (6.2).
 
 ## 1.4 Constraints and resources
 
-- **Data.** A public dataset assembled from YawDD (yawning videos
-  recorded in cars) and CEW (Closed Eyes in the Wild), redistributed
-  without subject identifiers. No new data was collected from people.
+- **Data.** A public Kaggle dataset ("YAWDD,CEW,GLASSES", licence listed
+  as unknown) assembled from YawDD (yawning videos recorded in cars), CEW
+  (Closed Eyes in the Wild) and a "glasses and not glasses" face set,
+  redistributed without subject identifiers. No new data was collected
+  from people.
 - **Ethics.** EthOS 92024, favourable opinion 25/06/2026. The work uses
   existing, publicly redistributed images of consenting participants;
   no images are redistributed with this repository and none are used
