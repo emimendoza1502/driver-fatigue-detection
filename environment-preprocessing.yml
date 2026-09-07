@@ -1,8 +1,11 @@
-# Environment for the data preparation step only (scripts/run_preprocessing.py).
+# Runtime environment: data preparation (scripts/run_preprocessing.py) and
+# deployment (scripts/run_inference.py), i.e. every step that needs
+# MediaPipe.
 #
-# MediaPipe 0.10.x pins protobuf < 5 while recent TensorFlow releases pin
-# protobuf >= 5, so the two cannot share an environment. Preprocessing runs
-# here; training and evaluation run in the environment from environment.yml.
+# MediaPipe 0.10.x pins protobuf < 5. The newest TensorFlow releases pin
+# protobuf >= 5 and cannot share this environment; TensorFlow 2.18 is the
+# last release that accepts protobuf 4, so it is pinned here to run the
+# saved models next to the landmarker. Training uses environment.yml.
 #
 #   conda env create -f environment-preprocessing.yml
 #   conda activate fatigue-prep
@@ -15,8 +18,9 @@ dependencies:
   - pip
   - pip:
       - mediapipe==0.10.21
+      - tensorflow-cpu==2.18.*
       - pillow
-      - numpy
+      - numpy<2
       - pandas
       - pyyaml
       - matplotlib

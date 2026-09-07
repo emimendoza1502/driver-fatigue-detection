@@ -47,9 +47,12 @@ matter on the mouth task, and shows where the models look (Grad-CAM).
 ## Getting started
 
 Two environments are needed, because MediaPipe (used to crop faces) and
-current TensorFlow pin incompatible protobuf versions:
+current TensorFlow pin incompatible protobuf versions. The runtime
+environment carries TensorFlow 2.18, the last release that tolerates
+MediaPipe's protobuf, so it can run the saved models next to the
+landmarker:
 
-    conda env create -f environment-preprocessing.yml   # fatigue-prep: profiling, preprocessing
+    conda env create -f environment-preprocessing.yml   # fatigue-prep: profiling, preprocessing, inference
     conda env create -f environment.yml                 # fatigue: training, evaluation
 
 Activate one and install the package into it:
@@ -99,6 +102,14 @@ Second-iteration ablations and Grad-CAM (`iteration2_results.csv`,
 `docs/07_second_iteration.md`):
 
     python scripts/run_iteration2.py
+
+Run the detector over a video or a folder of frames (needs `fatigue-prep`;
+per-frame CSV in `outputs/results`, timeline and annotated frames in
+`outputs/figures`; design in `docs/06_deployment.md`):
+
+    conda activate fatigue-prep
+    python scripts/run_inference.py path/to/video.mp4 --name drive1
+    python scripts/run_inference.py path/to/frames_folder --name clip
 
 ## Data
 

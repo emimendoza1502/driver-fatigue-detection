@@ -107,3 +107,22 @@ iteration2:
   # thresholds for similarity groups (6 is the first-iteration split).
   split_thresholds:    [null, 6, 8, 10]
   gradcam_examples:    4
+
+# Deployment (docs/06_deployment.md): temporal logic over per-frame
+# probabilities. Frame counts assume roughly 30 fps; scale them for other
+# frame rates (scripts/run_inference.py --every-nth subsamples videos).
+deployment:
+  # Sliding window for PERCLOS, the proportion of frames with eyes closed.
+  window_frames:        60
+  # PERCLOS is not reported (state "warming_up") until the window holds
+  # this many estimates; one closed-eye frame is a blink, not a score.
+  perclos_min_frames:   30
+  eye_closed_threshold: 0.5
+  # PERCLOS at or above this is reported as drowsy. 0.3 is deliberately
+  # conservative for a demo; road-safety literature uses 0.15-0.4 over
+  # windows of a minute or more.
+  perclos_drowsy:       0.3
+  yawn_threshold:       0.5
+  # Consecutive frames with P(yawn) above the threshold that count as a
+  # yawn (about half a second at 30 fps), so that speech does not trigger.
+  yawn_min_frames:      15
