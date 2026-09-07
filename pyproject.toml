@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fatigue"
+version = "0.1.0"
+description = "Driver fatigue detection using deep learning (MSc dissertation)"
+readme = "README.md"
+license = { file = "LICENSE.md" }
+authors = [{ name = "Emiliano Mendoza Nieto" }]
+requires-python = ">=3.10"
+# Runtime dependencies are pinned by environment.yml; listed here so that
+# `pip install -e .` works on its own as well.
+dependencies = [
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "scikit-learn",
+    "pyyaml",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

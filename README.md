@@ -15,6 +15,9 @@ Manchester Metropolitan University, 2025-26
 The project follows the CRISP-DM process model. Each phase is documented
 in `docs/`, and the commit history follows the same order.
 
+**Status:** the pipeline is being written phase by phase. Files listed
+below that do not exist yet are planned, not missing.
+
 | Phase | Documentation | Code |
 |-------|---------------|------|
 | 1. Business understanding | `docs/01_business_understanding.md` | -- |
@@ -27,6 +30,7 @@ in `docs/`, and the commit history follows the same order.
 ## Repository layout
 
     config.yaml          Paths and hyperparameters, kept out of the code
+    pyproject.toml       Package metadata; makes `fatigue` importable
     docs/                One note per CRISP-DM phase
     notebooks/           Exploratory analysis
     src/fatigue/         The package
@@ -38,9 +42,19 @@ in `docs/`, and the commit history follows the same order.
 
     conda env create -f environment.yml
     conda activate fatigue
-    pip install -e .
+    pip install -e ".[dev]"
 
-Then edit the paths in `config.yaml` to match your machine and run:
+Edit the paths in `config.yaml` to match your machine, then check that the
+configuration loads and create the output directories:
+
+    python -m fatigue.config
+
+Run the unit tests with:
+
+    pytest
+
+The pipeline entry points below are planned and will be added as each
+CRISP-DM phase is completed:
 
     python scripts/run_profiling.py
     python scripts/run_preprocessing.py
