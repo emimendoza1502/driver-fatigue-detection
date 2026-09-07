@@ -27,10 +27,18 @@ split:
   train_ratio: 0.70
   val_ratio:   0.15
   test_ratio:  0.15
-  # Group-aware splitting: consecutive video frames must not be separated
-  # across train and test. Frames are grouped by contiguous filename blocks.
-  group_aware: true
-  group_gap:   5
+  # Group-aware splitting: frames of one clip must not be separated across
+  # train and test. Two images belong to the same group when their
+  # perceptual-hash (dHash, 64 bit) distance is at most
+  # similarity_max_distance, following links transitively; a group also
+  # breaks when the file numbering jumps by more than group_gap.
+  # Filename numbering alone is not enough: the yawn class is numbered
+  # continuously (1..726) across clips. The threshold 6 keeps the largest
+  # mouth group at 5% of the task; at 10 half the task collapses into one
+  # group (see docs/02_data_understanding.md).
+  group_aware:             true
+  group_gap:               5
+  similarity_max_distance: 6
 
 training:
   batch_size:    32

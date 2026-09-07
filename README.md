@@ -53,10 +53,15 @@ Run the unit tests with:
 
     pytest
 
-The pipeline entry points below are planned and will be added as each
-CRISP-DM phase is completed:
+Profile the raw dataset (tables in `outputs/results`, figures in
+`outputs/figures`; the findings are written up in
+`docs/02_data_understanding.md`):
 
     python scripts/run_profiling.py
+
+The remaining entry points are planned and will be added as each CRISP-DM
+phase is completed:
+
     python scripts/run_preprocessing.py
     python scripts/run_training.py
 
