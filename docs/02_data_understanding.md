@@ -149,8 +149,9 @@ that the eye images need no grouping.
 
 - `split.similarity_max_distance` is set to **6** in `config.yaml`, and
   groups are the connected components of the similarity graph, computed
-  across both classes of a task. `group_gap` stays as a secondary
-  criterion for the numbering gaps in no_yawn.
+  across both classes of a task. Filename numbering is not used by the
+  split; `group_gap` only feeds the numbering report in the profiling
+  script.
 - The eye task is split at image level; the mouth task at component level.
 - The preparation phase must (a) crop mouth frames to the mouth region so
   the model cannot rely on scene identity, (b) handle landmark detection

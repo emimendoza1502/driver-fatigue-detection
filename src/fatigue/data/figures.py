@@ -15,6 +15,7 @@ import pandas as pd  # noqa: E402
 from fatigue.data.profiling import NEAR_DUPLICATE_MAX_DISTANCE  # noqa: E402
 
 TASK_COLOURS = {"eyes": "#2a78d6", "mouth": "#eb6834"}
+STATUS_COLOURS = {"cropped": "#2a78d6", "no_face": "#eb6834", "box_too_small": "#1baf7a"}
 GRID = {"color": "#d9d9d6", "linewidth": 0.6}
 TEXT = "#52514e"
 
@@ -98,5 +99,61 @@ def plot_consecutive_distances(distances: pd.DataFrame, out: Path,
     fig.suptitle("Similarity between consecutively numbered files", x=0.01, ha="left", fontsize=11)
     fig.tight_layout()
     fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return out
+
+
+def plot_crop_status(status: pd.DataFrame, out: Path) -> Path:
+    """Stacked horizontal bars: share of each crop status per class."""
+    table = (status.pivot_table(index=["task", "class"], columns="status", values="share",
+                                fill_value=0.0, sort=False)
+                   .reindex(columns=[s for s in STATUS_COLOURS if s in status["status"].unique()]))
+    labels = [f"{t} / {c}" for t, c in table.index]
+    fig, ax = plt.subplots(figsize=(6.5, 3))
+    left = pd.Series(0.0, index=table.index)
+    for name in table.columns:
+        values = table[name]
+        bars = ax.barh(labels, values, left=left, color=STATUS_COLOURS[name], height=0.55,
+                       label=name, edgecolor="white", linewidth=1)
+        for bar, value in zip(bars, values):
+            if value >= 0.08:
+                ax.text(bar.get_x() + bar.get_width() / 2, bar.get_y() + bar.get_height() / 2,
+                        f"{value:.0%}", ha="center", va="center", fontsize=9, color="white")
+        left = left + values
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1)
+    ax.xaxis.set_major_formatter(lambda x, _: f"{x:.0%}")
+    ax.set_xlabel("Share of images")
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.02), fontsize=8, frameon=False,
+              ncol=len(table.columns))
+    ax.set_title("Crop outcome per class", loc="left", fontsize=11, pad=22)
+    _style(ax)
+    fig.tight_layout()
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return out
+
+
+def crop_examples(processed_root: Path, manifest: pd.DataFrame, out: Path,
+                  n_per_class: int = 6, seed: int = 0) -> Path:
+    """Grid of random processed images, one row per class, titled by status."""
+    from PIL import Image  # local import: only needed here
+
+    classes = list(manifest[["task", "class"]].drop_duplicates().itertuples(index=False, name=None))
+    fig, axes = plt.subplots(len(classes), n_per_class, figsize=(1.6 * n_per_class, 1.9 * len(classes)))
+    for row_axes, (task, class_name) in zip(axes, classes):
+        group = manifest[(manifest["task"] == task) & (manifest["class"] == class_name)]
+        sample = group.sample(min(n_per_class, len(group)), random_state=seed)
+        for ax in row_axes:
+            ax.axis("off")
+        for ax, record in zip(row_axes, sample.itertuples(index=False)):
+            with Image.open(processed_root / record.path) as image:
+                ax.imshow(image)
+            ax.set_title(record.status, fontsize=7, color=TEXT, pad=2)
+        row_axes[0].text(-0.15, 0.5, f"{task}\n{class_name}", transform=row_axes[0].transAxes,
+                         ha="right", va="center", fontsize=9, color="#0b0b0b")
+    fig.suptitle("Processed images (224 x 224) with crop status", x=0.01, ha="left", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(out, dpi=150, bbox_inches="tight")
     plt.close(fig)
     return out

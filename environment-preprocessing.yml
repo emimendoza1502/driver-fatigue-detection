@@ -1,0 +1,25 @@
+# Environment for the data preparation step only (scripts/run_preprocessing.py).
+#
+# MediaPipe 0.10.x pins protobuf < 5 while recent TensorFlow releases pin
+# protobuf >= 5, so the two cannot share an environment. Preprocessing runs
+# here; training and evaluation run in the environment from environment.yml.
+#
+#   conda env create -f environment-preprocessing.yml
+#   conda activate fatigue-prep
+#   pip install -e ".[dev]"
+name: fatigue-prep
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - mediapipe==0.10.21
+      - pillow
+      - numpy
+      - pandas
+      - pyyaml
+      - matplotlib
+      - scikit-learn
+      - tqdm
+      - pytest

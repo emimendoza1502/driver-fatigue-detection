@@ -31,6 +31,7 @@ below that do not exist yet are planned, not missing.
 
     config.yaml          Paths and hyperparameters, kept out of the code
     pyproject.toml       Package metadata; makes `fatigue` importable
+    environment*.yml     Conda environments (see Getting started)
     docs/                One note per CRISP-DM phase
     notebooks/           Exploratory analysis
     src/fatigue/         The package
@@ -40,8 +41,15 @@ below that do not exist yet are planned, not missing.
 
 ## Getting started
 
-    conda env create -f environment.yml
-    conda activate fatigue
+Two environments are needed, because MediaPipe (used to crop faces) and
+current TensorFlow pin incompatible protobuf versions:
+
+    conda env create -f environment-preprocessing.yml   # fatigue-prep: profiling, preprocessing
+    conda env create -f environment.yml                 # fatigue: training, evaluation
+
+Activate one and install the package into it:
+
+    conda activate fatigue-prep
     pip install -e ".[dev]"
 
 Edit the paths in `config.yaml` to match your machine, then check that the
@@ -54,15 +62,18 @@ Run the unit tests with:
     pytest
 
 Profile the raw dataset (tables in `outputs/results`, figures in
-`outputs/figures`; the findings are written up in
-`docs/02_data_understanding.md`):
+`outputs/figures`; findings in `docs/02_data_understanding.md`):
 
     python scripts/run_profiling.py
 
-The remaining entry points are planned and will be added as each CRISP-DM
-phase is completed:
+Split and crop (needs `fatigue-prep`; split tables in `outputs/splits`,
+crops and manifest in `outputs/processed`; decisions in
+`docs/03_data_preparation.md`):
 
     python scripts/run_preprocessing.py
+
+The remaining entry point is planned:
+
     python scripts/run_training.py
 
 ## Data

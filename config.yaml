@@ -16,12 +16,33 @@ dataset:
   image_size:    [224, 224]
 
 preprocessing:
+  # MediaPipe FaceLandmarker model, stored under paths.models and downloaded
+  # on first use.
+  landmarker_model:        "face_landmarker.task"
   margin_ratio:            0.35
   min_detection_confidence: 0.4
-  # Sanity guard: reject a landmark box covering less than this fraction of the
-  # source image. Spurious detections on already-cropped images produce tiny
-  # boxes containing no eye. Justify this value in the dissertation.
-  min_bbox_area_ratio:     0.05
+  # Per-task crop policy (see docs/03_data_preparation.md).
+  #   min_bbox_area_ratio: reject a region box covering less than this
+  #     fraction of the source image.
+  #   fallback: what to do when there is no usable box:
+  #     whole_image - keep the image uncropped; exclude - drop it.
+  tasks:
+    eyes:
+      region:              eyes
+      # Most eye images are already single-eye crops. The landmarker then
+      # either finds no face (95%) or hallucinates one whose "eyes" box is
+      # a sliver inside the eye. Real full-face images, a small minority,
+      # give an eye strip of 5% or more of the image.
+      min_bbox_area_ratio: 0.05
+      fallback:            whole_image
+    mouth:
+      region:              mouth
+      # A mouth is 0.5% to 9% of a 640x480 frame (median 1.4% closed,
+      # 3.2% yawning); the guard only catches degenerate boxes. A frame
+      # with no usable mouth box is dropped: the whole frame would teach the
+      # model the driver and the car, not the mouth.
+      min_bbox_area_ratio: 0.003
+      fallback:            exclude
 
 split:
   train_ratio: 0.70
@@ -30,15 +51,18 @@ split:
   # Group-aware splitting: frames of one clip must not be separated across
   # train and test. Two images belong to the same group when their
   # perceptual-hash (dHash, 64 bit) distance is at most
-  # similarity_max_distance, following links transitively; a group also
-  # breaks when the file numbering jumps by more than group_gap.
-  # Filename numbering alone is not enough: the yawn class is numbered
-  # continuously (1..726) across clips. The threshold 6 keeps the largest
-  # mouth group at 5% of the task; at 10 half the task collapses into one
-  # group (see docs/02_data_understanding.md).
+  # similarity_max_distance, following links transitively across both
+  # classes of a task. Filename numbering cannot delimit clips (yawn is
+  # numbered continuously, 1..726), so it is not used by the split;
+  # group_gap only feeds the numbering report in the profiling script.
+  # The threshold 6 keeps the largest mouth group at 5% of the task; at 10
+  # half the task collapses into one group (see docs/02_data_understanding.md).
   group_aware:             true
-  group_gap:               5
   similarity_max_distance: 6
+  group_gap:               5
+  # Seed for assigning groups to train/val/test. Fixed so that every
+  # training seed sees the same split.
+  seed:                    42
 
 training:
   batch_size:    32
