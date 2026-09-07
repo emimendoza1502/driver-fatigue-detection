@@ -7,16 +7,24 @@ Manchester Metropolitan University, 2025-26
 **Supervisor:** Dr Ashley Williams
 **Ethics approval:** EthOS 92024, favourable opinion 25/06/2026
 
-> TODO: three or four sentences. What the system does, what data it
-> learns from, and what it achieves. Write this last, when you know.
+Two MobileNetV2 classifiers, one for eye closure and one for yawning,
+trained on face crops from a public dataset assembled from YawDD and CEW,
+and a temporal monitor that turns their per-frame probabilities into an
+alert / drowsy state. On a test split that keeps near-duplicate frames on
+one side, the eye classifier reaches 0.990 accuracy on 198 independent
+images and the mouth classifier 1.000 on 44 clip groups; a second
+iteration shows the mouth figure falls to 0.94 as the split gets stricter
+and to 0.74 if the model sees the whole frame instead of the mouth. The
+yawn branch transfers to in-car footage; the eye branch, trained on
+close-up crops, does not, and the report says so.
 
 ## Methodology
 
 The project follows the CRISP-DM process model. Each phase is documented
 in `docs/`, and the commit history follows the same order.
 
-**Status:** the pipeline is being written phase by phase. Files listed
-below that do not exist yet are planned, not missing.
+**Status:** all six phases and a second iteration are implemented and
+documented; every table in `docs/` is reproduced by a script in `scripts/`.
 
 | Phase | Documentation | Code |
 |-------|---------------|------|
@@ -113,18 +121,75 @@ per-frame CSV in `outputs/results`, timeline and annotated frames in
 
 ## Data
 
-> TODO: exact provenance. Kaggle URL, licence terms, and the two source
-> datasets it derives from (YawDD and CEW, with their citations). State
-> the limitation that the redistributed files do not preserve subject
-> identifiers.
+A public drowsiness image set downloaded from Kaggle as
+`yawdd-cwe-glasses.zip`, with four class folders: `Closed` (660 images),
+`Open` (663), `no_yawn` (725) and `yawn` (723). It derives from two
+research datasets:
+
+- **YawDD** (Yawning Detection Dataset): videos of drivers recorded with a
+  dashboard camera, from which the `yawn` / `no_yawn` frames (640 x 480)
+  are cut. Abtahi, S., Omidyeganeh, M., Shirmohammadi, S. and Hariri, B.
+  (2014). *YawDD: a yawning detection dataset.* Proc. ACM Multimedia
+  Systems, 24-28.
+- **CEW** (Closed Eyes in the Wild): close-up eye crops of many subjects,
+  from which the `Closed` / `Open` images come. Song, F., Tan, X., Liu,
+  X. and Chen, S. (2014). *Eyes closeness detection from still images
+  with multi-scale histograms of principal oriented gradients.* Pattern
+  Recognition, 47(9), 2825-2838.
+
+> Confirm before submission: the exact Kaggle page URL and its stated
+> licence. Neither is recorded in the download, and they are not
+> reconstructed here to avoid citing the wrong one.
+
+**Limitation carried through every phase.** The redistributed files keep
+no subject or clip identifiers. Frames of the same driver can only be
+grouped by appearance (`docs/02_data_understanding.md`, 2.4), which
+blocks near-duplicates across the split but not the same person in a
+different clip (`docs/07_second_iteration.md`). The data is not
+redistributed with this repository; `config.yaml` points to a local copy.
 
 ## Results
 
-> TODO: the headline table, once the corrected pipeline has been run.
+Held-out test split, seed ensemble, 95% confidence intervals from a
+bootstrap over independent groups (`docs/05_evaluation.md`):
+
+| Task  | Test accuracy | 95% CI | AUC | Independent units |
+|-------|--------------:|-------:|----:|------------------:|
+| eyes  | 0.990 | 0.975 to 1.000 | 0.999 | 198 images |
+| mouth | 1.000 | 1.000 to 1.000 | 1.000 | 44 clip groups |
+
+The mouth figure depends on how strictly frames of one clip are kept
+together (`docs/07_second_iteration.md`):
+
+| Mouth split | Test accuracy | Test frames with a near-twin in training |
+|-------------|--------------:|-----------------------------------------:|
+| similarity groups, distance 6 (main protocol) | 1.000 | 31% |
+| distance 8 | 0.971 | 10% |
+| distance 10 | 0.938 | 0% |
+| full frame instead of mouth crop, distance 6 | 0.737 | 31% |
+
+Figures for every table are in `outputs/figures/` after running the
+scripts.
 
 ## Known limitations
 
-> TODO: what the data understanding phase revealed, with figures.
+- **No subject identifiers.** Groups approximate clips, not drivers, so
+  the mouth score is a range (0.94 to 1.00), not a point, and even the
+  strict end does not guarantee unseen people.
+- **Eye classifier domain.** Trained on close-up eye crops (median side
+  300 px); in-car eye crops are about 54 px and often behind glasses. On
+  the raw driver sequences it scores 30% of non-yawning frames as closed,
+  so the deployment logic must not raise a PERCLOS alarm from it alone
+  (`docs/06_deployment.md`).
+- **Labels.** 27 pairs of perceptually identical mouth frames carry
+  opposite labels and were excluded; some remaining labels near yawn
+  onset are probably ambiguous.
+- **Small test sets.** 198 eye images and 44 mouth groups; the two eye
+  errors are borderline images, and differences of one or two points
+  between models are not resolvable at this size.
+- **No real driving video.** The deployment check replays training
+  frames; thresholds and window lengths are set by inspection, not tuned
+  on labelled drives.
 
 ## Licence
 
