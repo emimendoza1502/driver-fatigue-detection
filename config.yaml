@@ -14,6 +14,11 @@ dataset:
   eye_classes:   ["Closed", "Open"]
   mouth_classes: ["no_yawn", "yawn"]
   image_size:    [224, 224]
+  # The class that means "fatigue" in each task: the sigmoid output is
+  # P(positive_class). Precision/recall are reported for this class.
+  positive_class:
+    eyes:  Closed
+    mouth: yawn
 
 preprocessing:
   # MediaPipe FaceLandmarker model, stored under paths.models and downloaded
@@ -65,7 +70,25 @@ split:
   seed:                    42
 
 training:
-  batch_size:    32
-  epochs:        15
-  learning_rate: 0.0001
-  seeds:         [42, 7, 123]
+  # ImageNet-pretrained backbone with a binary head. Stage 1 trains the
+  # head on a frozen backbone; stage 2 unfreezes the top of the backbone at
+  # a much lower learning rate. The epoch with the lowest validation loss
+  # is kept (AUC saturates at 1.0 on the mouth task and cannot rank epochs).
+  backbone:                mobilenet_v2
+  dropout:                 0.3
+  augmentation:            true
+  batch_size:              32
+  epochs:                  15
+  # Head-only stage. 1e-4 was the previous project's value for training
+  # the whole network; with the backbone frozen it leaves the head near
+  # chance after one epoch (val AUC 0.44 -> 0.73 over three epochs on the
+  # eye task) whereas 1e-3 reaches 0.98 -> 0.996 (docs/04_modelling.md).
+  learning_rate:           0.001
+  fine_tune_epochs:        5
+  fine_tune_learning_rate: 0.00001
+  # MobileNetV2 has 154 layers; 100 unfreezes the last four inverted
+  # residual blocks. BatchNorm stays in inference mode throughout.
+  fine_tune_from_layer:    100
+  # Every run uses the same split (split.seed); these seeds only change
+  # initialisation, augmentation and batch order.
+  seeds:                   [42, 7, 123]

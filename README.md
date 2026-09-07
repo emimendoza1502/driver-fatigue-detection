@@ -72,9 +72,16 @@ crops and manifest in `outputs/processed`; decisions in
 
     python scripts/run_preprocessing.py
 
-The remaining entry point is planned:
+Train (needs TensorFlow, i.e. the `fatigue` environment; one model per
+task and seed in `outputs/models`, histories and `training_summary.csv` in
+`outputs/results`; decisions in `docs/04_modelling.md`):
 
+    conda activate fatigue
+    pip install -e ".[dev]"
     python scripts/run_training.py
+
+Use `--tasks`, `--seeds`, `--epochs` and `--fine-tune-epochs` for partial
+or smoke runs.
 
 ## Data
 
