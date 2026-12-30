@@ -1,5 +1,7 @@
 # Driver Fatigue Detection Using Deep Learning
 
+[![tests](https://github.com/emimendoza1502/driver-fatigue-detection/actions/workflows/tests.yml/badge.svg)](https://github.com/emimendoza1502/driver-fatigue-detection/actions/workflows/tests.yml)
+
 MSc Data Science dissertation 
 Manchester Metropolitan University, 2025-26
 
