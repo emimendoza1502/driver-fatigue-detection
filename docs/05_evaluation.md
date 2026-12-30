@@ -6,7 +6,7 @@ phase, predicts the test split exactly once, and writes
 `test_predictions.csv`, `test_metrics.csv` and `misclassified.csv` to
 `outputs/results/` and three figures to `outputs/figures/`. Numbers are
 from the run of 2026-09-07.
-> **Note:** this figure is not in the public repository because it shows dataset images of real people. The full version is in the dissertation.
+
 ## 5.1 Protocol
 
 - **Test split**: fixed in the preparation phase, never used for training

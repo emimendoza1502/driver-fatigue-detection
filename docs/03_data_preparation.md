@@ -102,6 +102,7 @@ of mouth crops would be exactly that leak in miniature.
 
 Figure `crop_examples.png` shows random processed images per class with
 their status.
+
 > **Note:** this figure is not in the public repository because it shows dataset images of real people. The full version is in the dissertation.
 
 ## 3.4 Environment
