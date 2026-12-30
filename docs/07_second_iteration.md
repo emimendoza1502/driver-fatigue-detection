@@ -14,7 +14,7 @@ use one seed (42) and a shorter schedule (10 head + 3 fine-tuning epochs)
 than the first iteration; the point is the comparison between rows, not
 the absolute level. Models and histories carry a suffix so nothing from
 the first iteration is overwritten.
-
+> **Note:** this figure is not in the public repository because it shows dataset images of real people. The full version is in the dissertation.
 ## 7.1 Business and data understanding, revisited
 
 The first iteration established three facts that shape this one:
@@ -92,7 +92,7 @@ solvable with this much data.
 Figure `gradcam.png`: heat maps of the evidence for the predicted class
 on test images, first-iteration models for the crops (seed 42), the
 full-frame model for the frames.
-
+> **Note:** this figure is not in the public repository because it shows dataset images of real people. The full version is in the dissertation.
 - **Eyes.** Closed: the eyelid and lash line. Open: the iris and pupil.
   Nothing on the brow, skin or borders.
 - **Mouth crop.** yawn: the open mouth cavity and teeth. no_yawn: the

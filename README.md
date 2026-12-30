@@ -175,7 +175,11 @@ together (`docs/07_second_iteration.md`):
 | full frame instead of mouth crop, distance 6 | 0.737 | 31% |
 
 Figures for every table are written to `outputs/figures/` by the scripts;
-the versions cited in `docs/` are committed under `docs/figures/`.
+the versions cited in `docs/` are committed under `docs/figures/`, except
+those showing dataset images of real people (`crop_examples.png`,
+`misclassified.png`, `gradcam.png` and the annotated inference frames),
+which are left out of the public repository and appear in full in the
+dissertation.
 
 ## Known limitations
 
